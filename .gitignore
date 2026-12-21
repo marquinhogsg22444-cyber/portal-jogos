@@ -1,3 +1,19 @@
+# Dependências
+node_modules
+
+# Build
+dist
+dist-ssr
+*.local
+
+# Variáveis de ambiente
+.env
+.env.*
+!.env.example
+
+# Vercel
+.vercel
+
 # Logs
 logs
 *.log
@@ -6,11 +22,6 @@ yarn-debug.log*
 yarn-error.log*
 pnpm-debug.log*
 lerna-debug.log*
-
-node_modules
-dist
-dist-ssr
-*.local
 
 # Código-fonte do REA baixado para consulta (não faz parte do portal)
 rea
