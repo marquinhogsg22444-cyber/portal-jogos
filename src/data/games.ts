@@ -5,7 +5,8 @@ export const CATEGORIES = [
   'Puzzle',
   'Corrida',
   'Arcade',
-  'Estratégia',
+  'Esportes',
+  'Aventura',
 ] as const
 
 // Usa o base do Vite ('./' na build) para que capas e jogos locais funcionem
@@ -80,13 +81,22 @@ export const MOCK_GAMES: Game[] = [
       'Duelos de luta em pixel art com combos rápidos e golpes especiais.',
   },
   {
-    id: 'tower-defense-mini',
-    title: 'Tower Defense Mini',
-    category: 'Estratégia',
-    coverUrl: asset('covers/tower-defense.svg'),
-    gameUrl: demoUrl('Tower Defense Mini'),
+    id: 'street-hoops',
+    title: 'Street Hoops',
+    category: 'Esportes',
+    coverUrl: asset('covers/street-hoops.svg'),
+    gameUrl: demoUrl('Street Hoops'),
     description:
-      'Construa torres e defenda sua base contra ondas de inimigos.',
+      'Basquete de rua: acerte as cestas e vença o desafio de arremessos.',
+  },
+  {
+    id: 'ilha-perdida',
+    title: 'Ilha Perdida',
+    category: 'Aventura',
+    coverUrl: asset('covers/ilha-perdida.svg'),
+    gameUrl: demoUrl('Ilha Perdida'),
+    description:
+      'Explore uma ilha misteriosa, encontre pistas e escape antes do anoitecer.',
   },
   {
     id: 'meu-primeiro-jogo',

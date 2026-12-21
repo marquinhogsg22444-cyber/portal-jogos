@@ -1,10 +1,10 @@
 import { HashRouter, Route, Routes } from 'react-router-dom'
 import Layout from './components/Layout'
 import { GamesProvider } from './context/GamesContext'
-import AdminPage from './pages/AdminPage'
-import CategoriesPage from './pages/CategoriesPage'
-import GamePage from './pages/GamePage'
-import HomePage from './pages/HomePage'
+import Admin from './pages/Admin'
+import Categories from './pages/Categories'
+import Game from './pages/Game'
+import Home from './pages/Home'
 import NotFoundPage from './pages/NotFoundPage'
 
 function App() {
@@ -13,12 +13,12 @@ function App() {
       <GamesProvider>
         <Routes>
           <Route element={<Layout />}>
-            <Route index element={<HomePage />} />
-            <Route path="categorias" element={<CategoriesPage />} />
-            <Route path="admin" element={<AdminPage />} />
+            <Route index element={<Home />} />
+            <Route path="categorias" element={<Categories />} />
+            <Route path="admin" element={<Admin />} />
             <Route path="*" element={<NotFoundPage />} />
           </Route>
-          <Route path="jogo/:gameId" element={<GamePage />} />
+          <Route path="jogo/:id" element={<Game />} />
         </Routes>
       </GamesProvider>
     </HashRouter>

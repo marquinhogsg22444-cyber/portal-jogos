@@ -16,7 +16,7 @@ type GamesContextValue = {
   resetGames: () => void
 }
 
-const STORAGE_KEY = 'portal-jogos:games:v2'
+const STORAGE_KEY = 'portal-jogos:games:v4'
 
 function slugify(text: string) {
   return text

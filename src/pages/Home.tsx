@@ -2,7 +2,7 @@ import { Link } from 'react-router-dom'
 import GameCard from '../components/GameCard'
 import { useGames } from '../context/GamesContext'
 
-export default function HomePage() {
+export default function Home() {
   const { games } = useGames()
 
   return (

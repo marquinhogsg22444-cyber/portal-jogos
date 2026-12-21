@@ -2,10 +2,10 @@ import { useRef, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { useGames } from '../context/GamesContext'
 
-export default function GamePage() {
-  const { gameId } = useParams()
+export default function Game() {
+  const { id } = useParams()
   const { games } = useGames()
-  const game = games.find((item) => item.id === gameId)
+  const game = games.find((item) => item.id === id)
   const frameRef = useRef<HTMLDivElement>(null)
   const [fullscreenError, setFullscreenError] = useState(false)
 

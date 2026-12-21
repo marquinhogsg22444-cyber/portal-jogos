@@ -24,7 +24,7 @@ type Feedback =
   | { type: 'success'; message: string; gameId?: string }
   | { type: 'error'; message: string }
 
-export default function AdminPage() {
+export default function Admin() {
   const { games, addGame, removeGame, resetGames } = useGames()
   const [form, setForm] = useState<FormState>(EMPTY_FORM)
   const [feedback, setFeedback] = useState<Feedback | null>(null)

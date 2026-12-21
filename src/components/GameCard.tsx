@@ -3,7 +3,7 @@ import type { Game } from '../types'
 
 export default function GameCard({ game }: { game: Game }) {
   return (
-    <article className="group flex flex-col overflow-hidden rounded-2xl border border-white/10 bg-slate-900/60 transition duration-300 hover:-translate-y-1 hover:border-violet-400/50 hover:shadow-lg hover:shadow-violet-500/10">
+    <article className="group flex flex-col overflow-hidden rounded-2xl border border-white/10 bg-slate-900/60 shadow-lg shadow-slate-950/40 transition duration-300 hover:-translate-y-1 hover:border-violet-400/50 hover:shadow-violet-500/10">
       <Link
         to={`/jogo/${game.id}`}
         className="relative block aspect-[16/10] overflow-hidden bg-slate-800"
