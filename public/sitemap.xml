@@ -1,0 +1,63 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Sitemap estático de exemplo (Home + jogos locais).
+  As rotas usam HashRouter (#/jogo/...). Quando o catálogo InstGame for
+  publicado ou o roteamento mudar, gere este arquivo dinamicamente.
+-->
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+  <url>
+    <loc>https://marquinhogsg22444-cyber.github.io/portal-jogos/</loc>
+    <changefreq>daily</changefreq>
+    <priority>1.0</priority>
+  </url>
+  <url>
+    <loc>https://marquinhogsg22444-cyber.github.io/portal-jogos/#/jogo/neon-runner</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://marquinhogsg22444-cyber.github.io/portal-jogos/#/jogo/puzzle-blocks</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://marquinhogsg22444-cyber.github.io/portal-jogos/#/jogo/space-shooter</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://marquinhogsg22444-cyber.github.io/portal-jogos/#/jogo/brick-breaker</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://marquinhogsg22444-cyber.github.io/portal-jogos/#/jogo/maze-escape</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://marquinhogsg22444-cyber.github.io/portal-jogos/#/jogo/drift-kings</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://marquinhogsg22444-cyber.github.io/portal-jogos/#/jogo/pixel-fighters</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://marquinhogsg22444-cyber.github.io/portal-jogos/#/jogo/street-hoops</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://marquinhogsg22444-cyber.github.io/portal-jogos/#/jogo/ilha-perdida</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://marquinhogsg22444-cyber.github.io/portal-jogos/#/jogo/meu-primeiro-jogo</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+  </url>
+</urlset>

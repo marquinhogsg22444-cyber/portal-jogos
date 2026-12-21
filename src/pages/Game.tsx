@@ -6,10 +6,12 @@ import {
   type KeyboardEvent,
   type ReactNode,
 } from 'react'
+import { Helmet } from 'react-helmet-async'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import GameCard from '../components/GameCard'
 import { useGames } from '../context/GamesContext'
 import { useInstgame } from '../context/InstgameContext'
+import { getGameSeo, SITE_NAME } from '../data/seo'
 import { INSTGAME_ID_PREFIX } from '../services/instgame'
 import { recordRecentGame } from '../utils/recentGames'
 
@@ -112,40 +114,54 @@ export default function Game() {
 
     if (stillLoading) {
       return (
-        <div className="grid min-h-screen place-items-center bg-slate-950 px-4 text-center text-slate-200">
-          <div>
-            <p className="text-5xl">🎮</p>
-            <h1 className="mt-4 text-2xl font-bold text-white">
-              Carregando jogo…
-            </h1>
-            <p className="mt-2 text-slate-400">
-              Buscando o jogo no catálogo InstGame.
-            </p>
+        <>
+          <Helmet>
+            <title>{`Carregando jogo… | ${SITE_NAME}`}</title>
+            <meta name="robots" content="noindex" />
+          </Helmet>
+          <div className="grid min-h-screen place-items-center bg-slate-950 px-4 text-center text-slate-200">
+            <div>
+              <p className="text-5xl">🎮</p>
+              <h1 className="mt-4 text-2xl font-bold text-white">
+                Carregando jogo…
+              </h1>
+              <p className="mt-2 text-slate-400">
+                Buscando o jogo no catálogo InstGame.
+              </p>
+            </div>
           </div>
-        </div>
+        </>
       )
     }
 
     return (
-      <div className="grid min-h-screen place-items-center bg-slate-950 px-4 text-center text-slate-200">
-        <div>
-          <p className="text-5xl">🕹️</p>
-          <h1 className="mt-4 text-2xl font-bold text-white">
-            Jogo não encontrado
-          </h1>
-          <p className="mt-2 text-slate-400">
-            O jogo que você tentou abrir não existe ou foi removido.
-          </p>
-          <Link
-            to="/"
-            className="mt-6 inline-flex rounded-xl bg-violet-500 px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-violet-400"
-          >
-            Voltar para a página inicial
-          </Link>
+      <>
+        <Helmet>
+          <title>{`Jogo não encontrado | ${SITE_NAME}`}</title>
+          <meta name="robots" content="noindex" />
+        </Helmet>
+        <div className="grid min-h-screen place-items-center bg-slate-950 px-4 text-center text-slate-200">
+          <div>
+            <p className="text-5xl">🕹️</p>
+            <h1 className="mt-4 text-2xl font-bold text-white">
+              Jogo não encontrado
+            </h1>
+            <p className="mt-2 text-slate-400">
+              O jogo que você tentou abrir não existe ou foi removido.
+            </p>
+            <Link
+              to="/"
+              className="mt-6 inline-flex rounded-xl bg-violet-500 px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-violet-400"
+            >
+              Voltar para a página inicial
+            </Link>
+          </div>
         </div>
-      </div>
+      </>
     )
   }
+
+  const seo = getGameSeo(game)
 
   // 4 jogos: prioriza os da mesma categoria e completa com outros jogos
   // quando a categoria ainda não tem 4 opções (ex.: catálogo local pequeno).
@@ -182,6 +198,24 @@ export default function Game() {
 
   return (
     <div className="min-h-screen bg-slate-950 text-slate-200">
+      <Helmet>
+        <title>{seo.title}</title>
+        <meta name="description" content={seo.description} />
+        <link rel="canonical" href={seo.url} />
+        <meta property="og:type" content="website" />
+        <meta property="og:locale" content="pt_BR" />
+        <meta property="og:site_name" content={SITE_NAME} />
+        <meta property="og:title" content={seo.title} />
+        <meta property="og:description" content={seo.description} />
+        <meta property="og:image" content={seo.image} />
+        <meta property="og:image:alt" content={`Capa do jogo ${game.title}`} />
+        <meta property="og:url" content={seo.url} />
+        <meta name="twitter:card" content="summary_large_image" />
+        <meta name="twitter:title" content={seo.title} />
+        <meta name="twitter:description" content={seo.description} />
+        <meta name="twitter:image" content={seo.image} />
+      </Helmet>
+
       {/* Barra fina acima do iframe: voltar + título + categoria */}
       <header className="border-b border-white/10 bg-slate-900/80">
         <div className="mx-auto flex w-full max-w-6xl items-center gap-3 px-3 py-2 sm:px-4">

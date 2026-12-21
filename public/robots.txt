@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://marquinhogsg22444-cyber.github.io/portal-jogos/sitemap.xml

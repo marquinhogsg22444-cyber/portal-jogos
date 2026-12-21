@@ -1,9 +1,17 @@
 import { useEffect, useState } from 'react'
+import { Helmet } from 'react-helmet-async'
 import { Link } from 'react-router-dom'
 import GameCard from '../components/GameCard'
 import { useGames } from '../context/GamesContext'
 import { useInstgame } from '../context/InstgameContext'
 import { CATEGORIES } from '../data/games'
+import {
+  DEFAULT_OG_IMAGE,
+  HOME_DESCRIPTION,
+  HOME_TITLE,
+  HOME_URL,
+  SITE_NAME,
+} from '../data/seo'
 import type { Game } from '../types'
 import {
   clearRecentGames,
@@ -84,6 +92,27 @@ export default function Home() {
 
   return (
     <div className="space-y-10">
+      <Helmet>
+        <title>{HOME_TITLE}</title>
+        <meta name="description" content={HOME_DESCRIPTION} />
+        <link rel="canonical" href={HOME_URL} />
+        <meta property="og:type" content="website" />
+        <meta property="og:locale" content="pt_BR" />
+        <meta property="og:site_name" content={SITE_NAME} />
+        <meta property="og:title" content={HOME_TITLE} />
+        <meta property="og:description" content={HOME_DESCRIPTION} />
+        <meta property="og:image" content={DEFAULT_OG_IMAGE} />
+        <meta
+          property="og:image:alt"
+          content="GameHub — Jogos Online Grátis no Navegador"
+        />
+        <meta property="og:url" content={HOME_URL} />
+        <meta name="twitter:card" content="summary_large_image" />
+        <meta name="twitter:title" content={HOME_TITLE} />
+        <meta name="twitter:description" content={HOME_DESCRIPTION} />
+        <meta name="twitter:image" content={DEFAULT_OG_IMAGE} />
+      </Helmet>
+
       <section className="overflow-hidden rounded-3xl border border-white/10 bg-gradient-to-r from-violet-600/30 via-slate-900 to-cyan-500/20 p-8 sm:p-12">
         <p className="text-sm font-semibold uppercase tracking-[0.2em] text-cyan-300">
           Portal de jogos HTML5
