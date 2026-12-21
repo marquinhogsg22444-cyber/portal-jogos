@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 400" role="img" aria-label="Capa de Space Shooter">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#020617"/>
+      <stop offset="1" stop-color="#1e1b4b"/>
+    </linearGradient>
+  </defs>
+  <rect width="640" height="400" fill="url(#bg)"/>
+  <g fill="#e2e8f0" opacity="0.8">
+    <circle cx="60" cy="50" r="2"/>
+    <circle cx="140" cy="120" r="1.5"/>
+    <circle cx="220" cy="40" r="2.5"/>
+    <circle cx="320" cy="90" r="1.5"/>
+    <circle cx="420" cy="50" r="2"/>
+    <circle cx="520" cy="120" r="1.5"/>
+    <circle cx="580" cy="60" r="2.5"/>
+    <circle cx="90" cy="200" r="1.5"/>
+    <circle cx="560" cy="220" r="2"/>
+  </g>
+  <polygon points="320,130 350,230 320,210 290,230" fill="#22d3ee"/>
+  <rect x="316" y="210" width="8" height="40" fill="#a78bfa"/>
+  <g fill="#f87171">
+    <circle cx="200" cy="300" r="12"/>
+    <circle cx="280" cy="260" r="10"/>
+    <circle cx="440" cy="280" r="12"/>
+    <circle cx="520" cy="250" r="9"/>
+  </g>
+  <text x="320" y="378" text-anchor="middle" font-family="Verdana, Arial, sans-serif" font-size="38" font-weight="900" fill="#e2e8f0" letter-spacing="5">SPACE SHOOTER</text>
+</svg>

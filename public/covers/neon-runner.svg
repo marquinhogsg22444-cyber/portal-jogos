@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 400" role="img" aria-label="Capa de Neon Runner">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#1e1b4b"/>
+      <stop offset="1" stop-color="#0e7490"/>
+    </linearGradient>
+    <linearGradient id="runner" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#c084fc"/>
+      <stop offset="1" stop-color="#22d3ee"/>
+    </linearGradient>
+  </defs>
+  <rect width="640" height="400" fill="url(#bg)"/>
+  <g stroke="#22d3ee" stroke-width="3" opacity="0.35">
+    <path d="M0 400 L260 210"/>
+    <path d="M640 400 L380 210"/>
+    <path d="M320 400 L320 210"/>
+  </g>
+  <g fill="#f0abfc" opacity="0.7">
+    <circle cx="120" cy="80" r="3"/>
+    <circle cx="540" cy="60" r="4"/>
+    <circle cx="480" cy="140" r="2"/>
+    <circle cx="160" cy="170" r="2"/>
+  </g>
+  <polygon points="320,90 380,240 260,240" fill="url(#runner)" opacity="0.95"/>
+  <circle cx="320" cy="90" r="16" fill="#f0abfc"/>
+  <text x="320" y="330" text-anchor="middle" font-family="Verdana, Arial, sans-serif" font-size="42" font-weight="900" fill="#e2e8f0" letter-spacing="6">NEON RUNNER</text>
+</svg>

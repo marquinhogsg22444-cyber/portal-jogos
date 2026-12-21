@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 400" role="img" aria-label="Capa de Brick Breaker">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#0c4a6e"/>
+      <stop offset="1" stop-color="#082f49"/>
+    </linearGradient>
+  </defs>
+  <rect width="640" height="400" fill="url(#bg)"/>
+  <g>
+    <rect x="120" y="70" width="120" height="26" rx="4" fill="#38bdf8"/>
+    <rect x="260" y="70" width="120" height="26" rx="4" fill="#a78bfa"/>
+    <rect x="400" y="70" width="120" height="26" rx="4" fill="#38bdf8"/>
+    <rect x="120" y="110" width="120" height="26" rx="4" fill="#f472b6"/>
+    <rect x="260" y="110" width="120" height="26" rx="4" fill="#38bdf8"/>
+    <rect x="400" y="110" width="120" height="26" rx="4" fill="#f472b6"/>
+    <rect x="120" y="150" width="120" height="26" rx="4" fill="#a78bfa"/>
+    <rect x="260" y="150" width="120" height="26" rx="4" fill="#f472b6"/>
+    <rect x="400" y="150" width="120" height="26" rx="4" fill="#a78bfa"/>
+  </g>
+  <circle cx="330" cy="235" r="10" fill="#fde047"/>
+  <rect x="240" y="300" width="160" height="18" rx="9" fill="#e2e8f0"/>
+  <text x="320" y="378" text-anchor="middle" font-family="Verdana, Arial, sans-serif" font-size="38" font-weight="900" fill="#e0f2fe" letter-spacing="5">BRICK BREAKER</text>
+</svg>

@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 400" role="img" aria-label="Capa de Pixel Fighters">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#3b0764"/>
+      <stop offset="1" stop-color="#581c87"/>
+    </linearGradient>
+  </defs>
+  <rect width="640" height="400" fill="url(#bg)"/>
+  <g fill="#f0abfc">
+    <rect x="150" y="140" width="60" height="60" rx="6"/>
+    <rect x="140" y="200" width="80" height="70" rx="6"/>
+    <rect x="120" y="210" width="30" height="50" rx="6"/>
+    <rect x="210" y="210" width="30" height="50" rx="6"/>
+  </g>
+  <g fill="#22d3ee">
+    <rect x="430" y="140" width="60" height="60" rx="6"/>
+    <rect x="420" y="200" width="80" height="70" rx="6"/>
+    <rect x="400" y="210" width="30" height="50" rx="6"/>
+    <rect x="490" y="210" width="30" height="50" rx="6"/>
+  </g>
+  <text x="320" y="200" text-anchor="middle" font-family="Verdana, Arial, sans-serif" font-size="56" font-weight="900" fill="#fde047">VS</text>
+  <text x="320" y="360" text-anchor="middle" font-family="Verdana, Arial, sans-serif" font-size="38" font-weight="900" fill="#faf5ff" letter-spacing="5">PIXEL FIGHTERS</text>
+</svg>
