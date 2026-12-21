@@ -1,9 +1,17 @@
 import { Link } from 'react-router-dom'
 import GameCard from '../components/GameCard'
 import { useGames } from '../context/GamesContext'
+import { useInstgame } from '../context/InstgameContext'
 
 export default function Home() {
-  const { games } = useGames()
+  const { games: localGames } = useGames()
+  const {
+    games: apiGames,
+    status: apiStatus,
+    error: apiError,
+    refresh: refreshApi,
+  } = useInstgame()
+  const games = [...localGames, ...apiGames]
 
   return (
     <div className="space-y-10">
@@ -39,16 +47,49 @@ export default function Home() {
           <div>
             <h2 className="text-2xl font-bold text-white">Jogos em destaque</h2>
             <p className="mt-1 text-sm text-slate-400">
-              {games.length} {games.length === 1 ? 'jogo disponível' : 'jogos disponíveis'}
+              {games.length}{' '}
+              {games.length === 1 ? 'jogo disponível' : 'jogos disponíveis'}
+              {apiGames.length > 0
+                ? ` · ${localGames.length} do portal + ${apiGames.length} do catálogo InstGame`
+                : ''}
+              {apiStatus === 'loading' ? ' · carregando catálogo InstGame…' : ''}
             </p>
           </div>
-          <Link
-            to="/categorias"
-            className="text-sm font-medium text-cyan-300 transition hover:text-cyan-200"
-          >
-            Ver por categoria →
-          </Link>
+          <div className="flex items-center gap-4">
+            {apiStatus === 'ready' ? (
+              <button
+                type="button"
+                onClick={refreshApi}
+                className="text-sm font-medium text-slate-400 transition hover:text-white"
+              >
+                ↻ Atualizar catálogo
+              </button>
+            ) : null}
+            <Link
+              to="/categorias"
+              className="text-sm font-medium text-cyan-300 transition hover:text-cyan-200"
+            >
+              Ver por categoria →
+            </Link>
+          </div>
         </div>
+
+        {apiStatus === 'error' ? (
+          <div className="mb-4 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-amber-400/20 bg-amber-400/5 px-4 py-3 text-sm text-amber-200">
+            <span>
+              Catálogo InstGame indisponível
+              {apiError ? ` (${apiError})` : ''}. Exibindo apenas os jogos do
+              portal.
+            </span>
+            <button
+              type="button"
+              onClick={refreshApi}
+              className="rounded-lg border border-amber-300/30 px-3 py-1 text-xs font-semibold transition hover:bg-amber-300/10"
+            >
+              Tentar novamente
+            </button>
+          </div>
+        ) : null}
 
         {games.length > 0 ? (
           <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">

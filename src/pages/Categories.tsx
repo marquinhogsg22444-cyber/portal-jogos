@@ -1,15 +1,18 @@
 import { useSearchParams } from 'react-router-dom'
 import GameCard from '../components/GameCard'
 import { useGames } from '../context/GamesContext'
+import { useInstgame } from '../context/InstgameContext'
 import { CATEGORIES } from '../data/games'
 
 export default function Categories() {
-  const { games } = useGames()
+  const { games: localGames } = useGames()
+  const { games: apiGames } = useInstgame()
+  const games = [...localGames, ...apiGames]
   const [searchParams, setSearchParams] = useSearchParams()
   const selected = searchParams.get('categoria') ?? 'Todas'
 
   // Mostra sempre as categorias principais, além de qualquer categoria
-  // personalizada que tenha sido cadastrada pelo Admin.
+  // personalizada (do Admin ou do catálogo InstGame).
   const categories = [
     'Todas',
     ...Array.from(

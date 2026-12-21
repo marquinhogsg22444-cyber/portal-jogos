@@ -1,7 +1,11 @@
+import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import type { Game } from '../types'
 
 export default function GameCard({ game }: { game: Game }) {
+  const [coverFailed, setCoverFailed] = useState(false)
+  const showCover = Boolean(game.coverUrl) && !coverFailed
+
   return (
     <article className="group flex flex-col overflow-hidden rounded-2xl border border-white/10 bg-slate-900/60 shadow-lg shadow-slate-950/40 transition duration-300 hover:-translate-y-1 hover:border-violet-400/50 hover:shadow-violet-500/10">
       <Link
@@ -10,12 +14,13 @@ export default function GameCard({ game }: { game: Game }) {
         tabIndex={-1}
         aria-label={`Abrir ${game.title}`}
       >
-        {game.coverUrl ? (
+        {showCover ? (
           <img
             src={game.coverUrl}
             alt={`Capa de ${game.title}`}
             className="h-full w-full object-cover transition duration-300 group-hover:scale-105"
             loading="lazy"
+            onError={() => setCoverFailed(true)}
           />
         ) : (
           <div className="grid h-full w-full place-items-center bg-gradient-to-br from-violet-600/50 to-cyan-500/30 text-5xl font-black text-white/80">
