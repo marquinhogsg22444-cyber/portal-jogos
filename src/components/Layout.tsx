@@ -46,7 +46,7 @@ export default function Layout() {
 
       <footer className="border-t border-white/10 py-6 text-center text-sm text-slate-500">
         GameHub — portal de jogos HTML5. Jogos locais salvos no navegador e
-        catálogo InstGame via API local (127.0.0.1:3000).
+        catálogo InstGame estático, sem precisar de servidor.
       </footer>
     </div>
   )

@@ -9,6 +9,8 @@
     "build": "tsc -b && vite build",
     "lint": "oxlint",
     "preview": "vite preview",
+    "export:instgame": "node scripts/export-instgame.mjs",
+    "sitemap": "node scripts/generate-sitemap.mjs",
     "predeploy": "npm run build",
     "deploy": "gh-pages -d dist"
   },

@@ -3,8 +3,7 @@ import { Helmet } from 'react-helmet-async'
 import { Link } from 'react-router-dom'
 import GameCard from '../components/GameCard'
 import { useGames } from '../context/GamesContext'
-import { useInstgame } from '../context/InstgameContext'
-import { CATEGORIES } from '../data/games'
+import { CATEGORIES, INSTGAME_GAMES } from '../data/games'
 import {
   DEFAULT_OG_IMAGE,
   HOME_DESCRIPTION,
@@ -30,13 +29,7 @@ function normalizeText(text: string) {
 
 export default function Home() {
   const { games: localGames } = useGames()
-  const {
-    games: apiGames,
-    status: apiStatus,
-    error: apiError,
-    refresh: refreshApi,
-  } = useInstgame()
-  const games = [...localGames, ...apiGames]
+  const games = [...localGames, ...INSTGAME_GAMES]
 
   const [recentIds, setRecentIds] = useState<string[]>(() =>
     getRecentGameIds(),
@@ -178,22 +171,12 @@ export default function Home() {
             <p className="mt-1 text-sm text-slate-400">
               {games.length}{' '}
               {games.length === 1 ? 'jogo disponível' : 'jogos disponíveis'}
-              {apiGames.length > 0
-                ? ` · ${localGames.length} do portal + ${apiGames.length} do catálogo InstGame`
+              {INSTGAME_GAMES.length > 0
+                ? ` · ${localGames.length} do portal + ${INSTGAME_GAMES.length} do catálogo InstGame`
                 : ''}
-              {apiStatus === 'loading' ? ' · carregando catálogo InstGame…' : ''}
             </p>
           </div>
           <div className="flex items-center gap-4">
-            {apiStatus === 'ready' ? (
-              <button
-                type="button"
-                onClick={refreshApi}
-                className="text-sm font-medium text-slate-400 transition hover:text-white"
-              >
-                ↻ Atualizar catálogo
-              </button>
-            ) : null}
             <Link
               to="/categorias"
               className="text-sm font-medium text-cyan-300 transition hover:text-cyan-200"
@@ -202,23 +185,6 @@ export default function Home() {
             </Link>
           </div>
         </div>
-
-        {apiStatus === 'error' ? (
-          <div className="mb-4 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-amber-400/20 bg-amber-400/5 px-4 py-3 text-sm text-amber-200">
-            <span>
-              Catálogo InstGame indisponível
-              {apiError ? ` (${apiError})` : ''}. Exibindo apenas os jogos do
-              portal.
-            </span>
-            <button
-              type="button"
-              onClick={refreshApi}
-              className="rounded-lg border border-amber-300/30 px-3 py-1 text-xs font-semibold transition hover:bg-amber-300/10"
-            >
-              Tentar novamente
-            </button>
-          </div>
-        ) : null}
 
         {games.length > 0 ? (
           <div className="mb-6 space-y-4 rounded-2xl border border-white/10 bg-slate-900/40 p-4">

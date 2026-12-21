@@ -21,19 +21,24 @@ npm run dev
 
 Abra **http://localhost:5173/** no navegador. O Vite recarrega a página automaticamente ao salvar arquivos (HMR).
 
-### Catálogo InstGame (opcional)
+### Catálogo InstGame (estático)
 
-Em desenvolvimento, o portal consulta o catálogo do InstGame através de `/api`, que o Vite encaminha para `http://127.0.0.1:3000` (proxy configurado em `vite.config.ts`). Para ter os jogos extras localmente:
+O catálogo do InstGame (mais de 100 jogos) fica **dentro do próprio projeto**, no bloco `INSTGAME_GAMES` de `src/data/games.ts`. O portal importa esses dados diretamente, sem `fetch` e sem precisar de servidor local, proxy ou variável de ambiente — funciona igual em desenvolvimento, Vercel e GitHub Pages.
+
+Para atualizar o catálogo quando quiser (opcional), suba o mock server e rode o script de exportação:
 
 ```bash
 # Instale a CLI globalmente (uma vez)
 npm install -g @instgame/cli
 
-# Suba a API mock em http://127.0.0.1:3000
+# Em um terminal, suba a API mock em http://127.0.0.1:3000
 instgame serve
+
+# Em outro terminal, regenere INSTGAME_GAMES em src/data/games.ts
+npm run export:instgame
 ```
 
-Sem a API no ar, o portal continua funcionando com os 10 jogos locais e mostra um aviso discreto com o botão **Tentar novamente**.
+O script `scripts/export-instgame.mjs` consulta `/api/categories` e `/api/games`, traduz as categorias para as do portal, ordena a lista e substitui apenas o bloco `INSTGAME_GAMES` (os jogos locais `MOCK_GAMES` não são tocados). A URL da API pode ser trocada com a variável `INSTGAME_API_URL` (padrão `http://127.0.0.1:3000/api`).
 
 ## Scripts
 
@@ -43,6 +48,8 @@ Sem a API no ar, o portal continua funcionando com os 10 jogos locais e mostra u
 | `npm run build` | Checagem de tipos (`tsc -b`) + build de produção em `dist/` |
 | `npm run preview` | Serve o build de produção localmente |
 | `npm run lint` | Roda o Oxlint |
+| `npm run export:instgame` | Exporta o catálogo do mock server local para `src/data/games.ts` |
+| `npm run sitemap` | Regera `public/sitemap.xml` com todos os jogos estáticos |
 | `npm run deploy` | Publica `dist/` no GitHub Pages (branch `gh-pages`) |
 
 Para testar o build de produção antes de publicar:
@@ -82,16 +89,6 @@ vercel
 vercel --prod
 ```
 
-### Variáveis de ambiente (opcional)
-
-| Variável | Descrição |
-| --- | --- |
-| `VITE_INSTGAME_API_URL` | URL de uma API InstGame publicada (ex.: `https://api.exemplo.com`). Se não for definida, em produção o portal exibe apenas os jogos locais. |
-
-Configure a variável em **Project Settings → Environment Variables** na Vercel (ou em `.env.local` no desenvolvimento) e faça um novo deploy. O arquivo `.env.example` serve de referência.
-
-> Em produção (Vercel ou GitHub Pages) a API local `instgame serve` não está disponível; sem `VITE_INSTGAME_API_URL` o portal mostra somente os jogos locais, sem erros.
-
 ## Deploy no GitHub Pages
 
 O projeto também está configurado para o GitHub Pages:
@@ -110,19 +107,23 @@ public/
   games/demo.html    mini-jogos de demonstração
   og-image.png       imagem padrão para Open Graph
   robots.txt         regras para mecanismos de busca
-  sitemap.xml        sitemap estático (Home + jogos locais)
+  sitemap.xml        sitemap estático (Home + jogos locais + InstGame)
+scripts/
+  export-instgame.mjs  exporta o catálogo do mock server para games.ts
+  generate-sitemap.mjs regera o sitemap.xml a partir de games.ts
 src/
   components/        Layout, GameCard
-  context/           GamesContext (jogos locais) e InstgameContext (catálogo InstGame)
-  data/              jogos mockados (games.ts) e configuração de SEO (seo.ts)
+  context/           GamesContext (jogos locais editáveis no Admin)
+  data/              jogos estáticos (games.ts: MOCK_GAMES + INSTGAME_GAMES) e SEO (seo.ts)
   pages/             Home, Game, Categories, Admin
-  services/          cliente e mapeamento da API InstGame
   utils/             histórico de jogos recentes (localStorage)
   App.tsx            rotas (HashRouter)
   main.tsx           entrada React + HelmetProvider
 vercel.json          rewrite de SPA para a Vercel
-vite.config.ts       Vite + React + Tailwind + proxy /api
+vite.config.ts       Vite + React + Tailwind
 ```
+
+> O deploy na Vercel e no GitHub Pages não precisa de nenhuma variável de ambiente: o catálogo já está embutido no bundle.
 
 ## Rotas
 

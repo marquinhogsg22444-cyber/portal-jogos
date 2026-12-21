@@ -10,9 +10,8 @@ import { Helmet } from 'react-helmet-async'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import GameCard from '../components/GameCard'
 import { useGames } from '../context/GamesContext'
-import { useInstgame } from '../context/InstgameContext'
+import { INSTGAME_GAMES } from '../data/games'
 import { getGameSeo, SITE_NAME } from '../data/seo'
-import { INSTGAME_ID_PREFIX } from '../services/instgame'
 import { recordRecentGame } from '../utils/recentGames'
 
 type InfoTab = 'como-jogar' | 'controles' | 'relacionados'
@@ -47,8 +46,7 @@ export default function Game() {
   const { id } = useParams()
   const navigate = useNavigate()
   const { games: localGames } = useGames()
-  const { games: apiGames, status: apiStatus } = useInstgame()
-  const games = [...localGames, ...apiGames]
+  const games = [...localGames, ...INSTGAME_GAMES]
   const game = games.find((item) => item.id === id)
 
   const iframeRef = useRef<HTMLIFrameElement>(null)
@@ -109,31 +107,6 @@ export default function Game() {
   }
 
   if (!game) {
-    const stillLoading =
-      apiStatus === 'loading' && Boolean(id?.startsWith(INSTGAME_ID_PREFIX))
-
-    if (stillLoading) {
-      return (
-        <>
-          <Helmet>
-            <title>{`Carregando jogo… | ${SITE_NAME}`}</title>
-            <meta name="robots" content="noindex" />
-          </Helmet>
-          <div className="grid min-h-screen place-items-center bg-slate-950 px-4 text-center text-slate-200">
-            <div>
-              <p className="text-5xl">🎮</p>
-              <h1 className="mt-4 text-2xl font-bold text-white">
-                Carregando jogo…
-              </h1>
-              <p className="mt-2 text-slate-400">
-                Buscando o jogo no catálogo InstGame.
-              </p>
-            </div>
-          </div>
-        </>
-      )
-    }
-
     return (
       <>
         <Helmet>

@@ -8,13 +8,4 @@ export default defineConfig({
   // (ex.: https://usuario.github.io/nome-do-repositorio/).
   base: './',
   plugins: [react(), tailwindcss()],
-  server: {
-    // Encaminha chamadas /api para o servidor mock do instgame (instgame serve).
-    proxy: {
-      '/api': {
-        target: 'http://127.0.0.1:3000',
-        changeOrigin: true,
-      },
-    },
-  },
 })
