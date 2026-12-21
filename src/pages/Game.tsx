@@ -1,10 +1,45 @@
-import { useCallback, useEffect, useRef, useState } from 'react'
+import {
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+  type KeyboardEvent,
+  type ReactNode,
+} from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import GameCard from '../components/GameCard'
 import { useGames } from '../context/GamesContext'
 import { useInstgame } from '../context/InstgameContext'
 import { INSTGAME_ID_PREFIX } from '../services/instgame'
 import { recordRecentGame } from '../utils/recentGames'
+
+type InfoTab = 'como-jogar' | 'controles' | 'relacionados'
+
+const TABS: Array<{ id: InfoTab; label: string; icon: string }> = [
+  { id: 'como-jogar', label: 'Como jogar', icon: '📖' },
+  { id: 'controles', label: 'Controles', icon: '🎮' },
+  { id: 'relacionados', label: 'Jogos relacionados', icon: '🧩' },
+]
+
+// Descrições breves (mockadas) usadas em "Como jogar" quando o jogo não tem
+// uma descrição própria.
+const CATEGORY_DESCRIPTIONS: Record<string, string> = {
+  Ação: 'Enfrente inimigos e desafios rápidos que exigem reflexos e pontaria.',
+  Puzzle: 'Resolva quebra-cabeças e exercite o raciocínio a cada fase.',
+  Corrida: 'Acelere por pistas cheias de obstáculos e dispute o melhor tempo.',
+  Arcade: 'Reviva a diversão dos fliperamas clássicos em partidas rápidas.',
+  Esportes: 'Mostre suas habilidades em desafios esportivos cheios de ação.',
+  Aventura: 'Explore cenários, encontre pistas e avance pela história.',
+  Estratégia: 'Planeje cada movimento com calma para vencer os desafios.',
+}
+
+function Kbd({ children }: { children: ReactNode }) {
+  return (
+    <kbd className="inline-flex min-w-6 items-center justify-center rounded-md border border-white/15 bg-white/10 px-1.5 py-0.5 font-mono text-[11px] font-semibold text-slate-100">
+      {children}
+    </kbd>
+  )
+}
 
 export default function Game() {
   const { id } = useParams()
@@ -15,14 +50,19 @@ export default function Game() {
   const game = games.find((item) => item.id === id)
 
   const iframeRef = useRef<HTMLIFrameElement>(null)
+  const tabRefs = useRef<Array<HTMLButtonElement | null>>([])
   const [isFullscreen, setIsFullscreen] = useState(false)
   const [fullscreenError, setFullscreenError] = useState(false)
+  const [activeTab, setActiveTab] = useState<InfoTab>('como-jogar')
 
-  // Registra o jogo como "jogado recentemente" ao abri-lo (também cobre
-  // links diretos e o atalho "Abrir jogo" do Admin).
+  // Registra o jogo como "jogado recentemente", volta para a aba inicial e
+  // rola para o topo ao abrir/trocar de jogo (ex.: clique em relacionado).
   const gameId = game?.id
   useEffect(() => {
-    if (gameId) recordRecentGame(gameId)
+    if (!gameId) return
+    recordRecentGame(gameId)
+    setActiveTab('como-jogar')
+    window.scrollTo({ top: 0 })
   }, [gameId])
 
   // Mantém o rótulo do botão sincronizado, inclusive ao sair da tela cheia
@@ -107,9 +147,38 @@ export default function Game() {
     )
   }
 
-  const related = games
-    .filter((item) => item.category === game.category && item.id !== game.id)
-    .slice(0, 4)
+  // 4 jogos: prioriza os da mesma categoria e completa com outros jogos
+  // quando a categoria ainda não tem 4 opções (ex.: catálogo local pequeno).
+  const sameCategory = games.filter(
+    (item) => item.id !== game.id && item.category === game.category,
+  )
+  const others = games.filter(
+    (item) => item.id !== game.id && item.category !== game.category,
+  )
+  const related = [...sameCategory, ...others].slice(0, 4)
+
+  const descriptionIsTags = game.description?.includes(' · ') ?? false
+  const categoryHint =
+    CATEGORY_DESCRIPTIONS[game.category] ??
+    `Um jogo de ${game.category} cheio de desafios para jogar direto no navegador.`
+
+  const handleTabKeyDown = (
+    event: KeyboardEvent<HTMLButtonElement>,
+    index: number,
+  ) => {
+    const last = TABS.length - 1
+    let nextIndex: number | null = null
+
+    if (event.key === 'ArrowRight') nextIndex = index === last ? 0 : index + 1
+    else if (event.key === 'ArrowLeft') nextIndex = index === 0 ? last : index - 1
+    else if (event.key === 'Home') nextIndex = 0
+    else if (event.key === 'End') nextIndex = last
+
+    if (nextIndex === null) return
+    event.preventDefault()
+    setActiveTab(TABS[nextIndex].id)
+    tabRefs.current[nextIndex]?.focus()
+  }
 
   return (
     <div className="min-h-screen bg-slate-950 text-slate-200">
@@ -119,7 +188,7 @@ export default function Game() {
           <button
             type="button"
             onClick={goBack}
-            className="inline-flex shrink-0 items-center gap-1 rounded-lg border border-white/15 bg-white/10 px-3 py-1.5 text-sm font-semibold text-white transition hover:bg-white/20 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-violet-300"
+            className="inline-flex shrink-0 items-center gap-1 rounded-lg border border-white/15 bg-white/5 px-3 py-1.5 text-sm font-medium text-slate-100 transition hover:bg-white/10 hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-violet-300"
           >
             ← Voltar
           </button>
@@ -149,14 +218,18 @@ export default function Game() {
         </div>
       </header>
 
-      <main className="mx-auto w-full max-w-6xl space-y-10 px-3 py-4 sm:px-4 sm:py-6">
-        {/* Iframe com 80% da altura da tela e botão de tela cheia no canto */}
+      <main className="mx-auto w-full max-w-6xl space-y-8 px-3 py-4 sm:px-4 sm:py-6">
+        {/*
+          Iframe com 80% da altura da tela (h-[80vh]; h-[80dvh] quando o
+          navegador suporta, para acompanhar a barra do celular). O min-h
+          garante que o jogo não fique comprimido em telas baixas.
+        */}
         <div className="relative overflow-hidden rounded-2xl border border-white/10 bg-black shadow-xl shadow-slate-950/40">
           <iframe
             ref={iframeRef}
             src={game.gameUrl}
             title={game.title}
-            className="game-frame block w-full border-0 bg-black"
+            className="block h-[80vh] min-h-[320px] w-full border-0 bg-black supports-[height:80dvh]:h-[80dvh]"
             allow="fullscreen; autoplay; gamepad; accelerometer; gyroscope"
             allowFullScreen
           />
@@ -164,7 +237,7 @@ export default function Game() {
             type="button"
             onClick={toggleFullscreen}
             aria-pressed={isFullscreen}
-            className="absolute right-2.5 top-2.5 z-10 inline-flex items-center gap-1.5 rounded-lg border border-white/20 bg-slate-950/80 px-3 py-1.5 text-xs font-semibold text-white shadow-lg backdrop-blur transition hover:bg-slate-900 hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-violet-300 sm:right-3 sm:top-3 sm:text-sm"
+            className="absolute right-2.5 top-2.5 z-10 inline-flex min-h-9 items-center gap-1.5 rounded-lg border border-white/20 bg-slate-950/80 px-3 py-2 text-xs font-semibold text-white shadow-lg backdrop-blur transition hover:bg-slate-900 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-violet-300 sm:right-3 sm:top-3 sm:text-sm"
           >
             {isFullscreen ? '⤢ Sair da tela cheia' : '⛶ Tela cheia'}
           </button>
@@ -179,101 +252,173 @@ export default function Game() {
           </p>
         ) : null}
 
-        <section aria-labelledby="como-jogar">
-          <h2
-            id="como-jogar"
-            className="text-xl font-bold text-white sm:text-2xl"
+        {/* Abas: Como jogar · Controles · Jogos relacionados */}
+        <section aria-label="Informações do jogo">
+          <div
+            role="tablist"
+            aria-label="Informações do jogo"
+            className="flex gap-1 overflow-x-auto rounded-2xl border border-white/10 bg-slate-900/40 p-1.5 sm:gap-2 sm:p-2"
           >
-            Como jogar
-          </h2>
-          <div className="mt-3 space-y-3 rounded-2xl border border-white/10 bg-slate-900/50 p-5 text-sm leading-relaxed text-slate-300">
-            <p>
-              O jogo <strong className="text-white">{game.title}</strong> roda
-              direto aqui no navegador, sem precisar instalar nada. Clique ou
-              toque na área do jogo para começar a jogar.
-            </p>
-            <p>
-              Para uma experiência mais imersiva, use o botão{' '}
-              <strong className="text-white">Tela cheia</strong> no canto
-              superior direito do jogo (pressione <kbd>Esc</kbd> para sair).
-            </p>
-            <p>
-              Se o jogo não carregar ou travar,{' '}
-              <a
-                href={game.gameUrl}
-                target="_blank"
-                rel="noreferrer"
-                className="font-medium text-cyan-300 transition hover:text-cyan-200"
-              >
-                abra em uma nova aba
-              </a>
-              .
-            </p>
-          </div>
-        </section>
-
-        <section aria-labelledby="controles">
-          <h2
-            id="controles"
-            className="text-xl font-bold text-white sm:text-2xl"
-          >
-            Controles
-          </h2>
-          <ul className="mt-3 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-            <li className="rounded-xl border border-white/10 bg-slate-900/50 p-4">
-              <p className="font-semibold text-white">🖱️ Mouse / toque</p>
-              <p className="mt-1 text-sm text-slate-400">
-                Clique, arraste ou toque para interagir com os elementos do
-                jogo.
-              </p>
-            </li>
-            <li className="rounded-xl border border-white/10 bg-slate-900/50 p-4">
-              <p className="font-semibold text-white">⌨️ Teclado</p>
-              <p className="mt-1 text-sm text-slate-400">
-                Setas, <kbd>WASD</kbd> e <kbd>Espaço</kbd> quando o jogo
-                suportar.
-              </p>
-            </li>
-            <li className="rounded-xl border border-white/10 bg-slate-900/50 p-4">
-              <p className="font-semibold text-white">🎮 Gamepad</p>
-              <p className="mt-1 text-sm text-slate-400">
-                Controles USB ou Bluetooth compatíveis, quando o jogo suportar.
-              </p>
-            </li>
-          </ul>
-          <p className="mt-3 text-xs text-slate-500">
-            Os controles podem variar de um jogo para outro.
-          </p>
-        </section>
-
-        <section aria-labelledby="jogos-relacionados">
-          <div className="flex flex-wrap items-end justify-between gap-2">
-            <h2
-              id="jogos-relacionados"
-              className="text-xl font-bold text-white sm:text-2xl"
-            >
-              Jogos relacionados
-            </h2>
-            <Link
-              to="/categorias"
-              className="text-sm font-medium text-cyan-300 transition hover:text-cyan-200"
-            >
-              Ver todas as categorias →
-            </Link>
+            {TABS.map((tab, index) => {
+              const active = activeTab === tab.id
+              return (
+                <button
+                  key={tab.id}
+                  ref={(element) => {
+                    tabRefs.current[index] = element
+                  }}
+                  id={`tab-${tab.id}`}
+                  type="button"
+                  role="tab"
+                  aria-selected={active}
+                  aria-controls={`panel-${tab.id}`}
+                  tabIndex={active ? 0 : -1}
+                  onClick={() => setActiveTab(tab.id)}
+                  onKeyDown={(event) => handleTabKeyDown(event, index)}
+                  className={`inline-flex shrink-0 items-center gap-1.5 rounded-xl px-3.5 py-2 text-sm font-semibold transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-violet-300 sm:px-4 ${
+                    active
+                      ? 'bg-violet-500 text-white shadow-lg shadow-violet-950/30'
+                      : 'text-slate-300 hover:bg-white/5 hover:text-white'
+                  }`}
+                >
+                  <span aria-hidden="true">{tab.icon}</span>
+                  {tab.label}
+                </button>
+              )
+            })}
           </div>
 
-          {related.length > 0 ? (
-            <div className="mt-3 grid gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
-              {related.map((item) => (
-                <GameCard key={item.id} game={item} />
-              ))}
-            </div>
-          ) : (
-            <div className="mt-3 rounded-2xl border border-dashed border-white/15 p-8 text-center text-slate-400">
-              Ainda não há outros jogos na categoria{' '}
-              <span className="font-semibold text-white">{game.category}</span>.
-            </div>
-          )}
+          <div
+            id={`panel-${activeTab}`}
+            role="tabpanel"
+            aria-labelledby={`tab-${activeTab}`}
+            tabIndex={0}
+            className="mt-4 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-violet-300/60"
+          >
+            {activeTab === 'como-jogar' ? (
+              <div className="space-y-4 rounded-2xl border border-white/10 bg-slate-900/50 p-5 text-sm leading-relaxed text-slate-300">
+                {game.description ? (
+                  <p
+                    className={
+                      descriptionIsTags
+                        ? 'text-xs font-semibold uppercase tracking-wide text-cyan-300'
+                        : 'text-base text-slate-200'
+                    }
+                  >
+                    {descriptionIsTags
+                      ? `Tags: ${game.description}`
+                      : game.description}
+                  </p>
+                ) : null}
+                <p>{categoryHint}</p>
+                <ol className="list-decimal space-y-1.5 pl-5 marker:font-semibold marker:text-violet-300">
+                  <li>Clique ou toque na área do jogo para começar.</li>
+                  <li>
+                    Use o botão{' '}
+                    <strong className="text-white">Tela cheia</strong> no canto
+                    superior direito do jogo para jogar em tela inteira;
+                    pressione <Kbd>Esc</Kbd> para sair.
+                  </li>
+                  <li>
+                    Se o jogo não carregar ou travar,{' '}
+                    <a
+                      href={game.gameUrl}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="font-medium text-cyan-300 transition hover:text-cyan-200"
+                    >
+                      abra em uma nova aba
+                    </a>
+                    .
+                  </li>
+                </ol>
+              </div>
+            ) : null}
+
+            {activeTab === 'controles' ? (
+              <div>
+                <div className="grid gap-4 sm:grid-cols-2">
+                  <div className="rounded-2xl border border-white/10 bg-slate-900/50 p-5">
+                    <h3 className="flex items-center gap-2 text-base font-bold text-white">
+                      <span aria-hidden="true">🖥️</span> No computador
+                    </h3>
+                    <p className="mt-1 text-sm text-slate-400">
+                      Teclado e mouse
+                    </p>
+                    <ul className="mt-3 space-y-2 text-sm text-slate-300">
+                      <li className="flex flex-wrap items-center gap-1.5">
+                        <Kbd>←</Kbd>
+                        <Kbd>→</Kbd>
+                        <span>ou</span>
+                        <Kbd>A</Kbd>
+                        <Kbd>D</Kbd>
+                        <span>— mover</span>
+                      </li>
+                      <li className="flex flex-wrap items-center gap-1.5">
+                        <Kbd>Espaço</Kbd>
+                        <span>— ação principal (pular, atirar ou confirmar)</span>
+                      </li>
+                      <li className="flex flex-wrap items-center gap-1.5">
+                        <Kbd>Mouse</Kbd>
+                        <span>— clicar, mirar e arrastar</span>
+                      </li>
+                    </ul>
+                  </div>
+
+                  <div className="rounded-2xl border border-white/10 bg-slate-900/50 p-5">
+                    <h3 className="flex items-center gap-2 text-base font-bold text-white">
+                      <span aria-hidden="true">📱</span> No celular
+                    </h3>
+                    <p className="mt-1 text-sm text-slate-400">
+                      Toque na tela
+                    </p>
+                    <ul className="mt-3 space-y-2 text-sm text-slate-300">
+                      <li className="flex flex-wrap items-center gap-1.5">
+                        <Kbd>Toque</Kbd>
+                        <span>— tocar para selecionar ou confirmar</span>
+                      </li>
+                      <li className="flex flex-wrap items-center gap-1.5">
+                        <Kbd>Toque e arraste</Kbd>
+                        <span>— mover, mirar ou deslizar</span>
+                      </li>
+                      <li>
+                        Em alguns jogos, botões virtuais aparecem na própria
+                        tela do jogo.
+                      </li>
+                    </ul>
+                  </div>
+                </div>
+                <p className="mt-3 text-xs text-slate-500">
+                  Os controles podem variar de um jogo para outro — as dicas
+                  acima são gerais.
+                </p>
+              </div>
+            ) : null}
+
+            {activeTab === 'relacionados' ? (
+              <div>
+                {related.length > 0 ? (
+                  <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+                    {related.map((item) => (
+                      <GameCard key={item.id} game={item} />
+                    ))}
+                  </div>
+                ) : (
+                  <div className="rounded-2xl border border-dashed border-white/15 p-8 text-center text-slate-400">
+                    Ainda não há outros jogos para recomendar.
+                  </div>
+                )}
+                <div className="mt-4">
+                  <Link
+                    to="/categorias"
+                    className="text-sm font-medium text-cyan-300 transition hover:text-cyan-200"
+                  >
+                    Ver todas as categorias →
+                  </Link>
+                </div>
+              </div>
+            ) : null}
+          </div>
         </section>
       </main>
     </div>

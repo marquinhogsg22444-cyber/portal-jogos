@@ -18,12 +18,3 @@ body {
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
-
-/* Altura do iframe do jogo: 80% da tela (dvh acompanha a barra do navegador
-   no celular). O min-height evita que o jogo fique comprimido em telas baixas,
-   como no celular na horizontal. */
-.game-frame {
-  height: 80vh;
-  height: 80dvh;
-  min-height: 320px;
-}
