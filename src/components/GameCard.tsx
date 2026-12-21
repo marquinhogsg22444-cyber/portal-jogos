@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import type { Game } from '../types'
+import { recordRecentGame } from '../utils/recentGames'
 
 export default function GameCard({ game }: { game: Game }) {
   const [coverFailed, setCoverFailed] = useState(false)
@@ -10,6 +11,7 @@ export default function GameCard({ game }: { game: Game }) {
     <article className="group relative overflow-hidden rounded-2xl border border-white/10 bg-slate-900 shadow-lg shadow-slate-950/40 transition duration-300 hover:-translate-y-1 hover:border-violet-400/50 hover:shadow-xl hover:shadow-violet-500/20">
       <Link
         to={`/jogo/${game.id}`}
+        onClick={() => recordRecentGame(game.id)}
         aria-label={`Jogar ${game.title}`}
         className="relative block aspect-video w-full overflow-hidden bg-slate-800 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-violet-300"
       >

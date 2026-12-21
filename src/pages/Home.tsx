@@ -1,9 +1,15 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import GameCard from '../components/GameCard'
 import { useGames } from '../context/GamesContext'
 import { useInstgame } from '../context/InstgameContext'
 import { CATEGORIES } from '../data/games'
+import type { Game } from '../types'
+import {
+  clearRecentGames,
+  getRecentGameIds,
+  RECENT_GAMES_EVENT,
+} from '../utils/recentGames'
 
 // Busca sem diferenciar maiúsculas/minúsculas ou acentos ("acao" acha "Ação").
 function normalizeText(text: string) {
@@ -24,8 +30,29 @@ export default function Home() {
   } = useInstgame()
   const games = [...localGames, ...apiGames]
 
+  const [recentIds, setRecentIds] = useState<string[]>(() =>
+    getRecentGameIds(),
+  )
   const [query, setQuery] = useState('')
   const [category, setCategory] = useState('Todas')
+
+  // Mantém a seção "Jogados recentemente" em sincronia com o localStorage
+  // (outra aba ou alterações feitas enquanto a Home está aberta).
+  useEffect(() => {
+    const sync = () => setRecentIds(getRecentGameIds())
+    window.addEventListener(RECENT_GAMES_EVENT, sync)
+    window.addEventListener('storage', sync)
+    return () => {
+      window.removeEventListener(RECENT_GAMES_EVENT, sync)
+      window.removeEventListener('storage', sync)
+    }
+  }, [])
+
+  const gamesById = new Map(games.map((game) => [game.id, game]))
+  const recentGames = recentIds
+    .map((id) => gamesById.get(id))
+    .filter((game): game is Game => Boolean(game))
+    .slice(0, 4)
 
   const normalizedQuery = normalizeText(query)
   const matchesQuery = (title: string) =>
@@ -83,6 +110,37 @@ export default function Home() {
           </Link>
         </div>
       </section>
+
+      {/* Só aparece quando há jogos no histórico (últimos 4, mais recente primeiro) */}
+      {recentGames.length > 0 ? (
+        <section aria-labelledby="jogados-recentemente">
+          <div className="mb-4 flex flex-wrap items-end justify-between gap-2">
+            <div>
+              <h2
+                id="jogados-recentemente"
+                className="text-2xl font-bold text-white"
+              >
+                Jogados recentemente
+              </h2>
+              <p className="mt-1 text-sm text-slate-400">
+                Continue de onde parou.
+              </p>
+            </div>
+            <button
+              type="button"
+              onClick={clearRecentGames}
+              className="text-sm font-medium text-slate-400 transition hover:text-white"
+            >
+              Limpar histórico
+            </button>
+          </div>
+          <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+            {recentGames.map((game) => (
+              <GameCard key={game.id} game={game} />
+            ))}
+          </div>
+        </section>
+      ) : null}
 
       <section id="jogos" className="scroll-mt-20">
         <div className="mb-4 flex flex-wrap items-end justify-between gap-2">

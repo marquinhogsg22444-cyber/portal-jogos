@@ -4,6 +4,7 @@ import GameCard from '../components/GameCard'
 import { useGames } from '../context/GamesContext'
 import { useInstgame } from '../context/InstgameContext'
 import { INSTGAME_ID_PREFIX } from '../services/instgame'
+import { recordRecentGame } from '../utils/recentGames'
 
 export default function Game() {
   const { id } = useParams()
@@ -16,6 +17,13 @@ export default function Game() {
   const iframeRef = useRef<HTMLIFrameElement>(null)
   const [isFullscreen, setIsFullscreen] = useState(false)
   const [fullscreenError, setFullscreenError] = useState(false)
+
+  // Registra o jogo como "jogado recentemente" ao abri-lo (também cobre
+  // links diretos e o atalho "Abrir jogo" do Admin).
+  const gameId = game?.id
+  useEffect(() => {
+    if (gameId) recordRecentGame(gameId)
+  }, [gameId])
 
   // Mantém o rótulo do botão sincronizado, inclusive ao sair da tela cheia
   // com Esc ou pelo gesto do sistema.
